@@ -18,6 +18,5 @@ namespace Shared.DDD
             _domainEvents.Clear();
             return events;
         }
-    {
     }
 }
