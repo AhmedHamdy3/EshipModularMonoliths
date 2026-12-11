@@ -1,4 +1,7 @@
 ﻿
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Shared.Data.Interceptors;
+
 namespace Catalog
 {
     public static class CatalogModule
@@ -7,9 +10,17 @@ namespace Catalog
         {
             // API
             // Application
+            services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
             // Infrastructure
             var connectionString = configuration.GetConnectionString("Database");
-            services.AddDbContext<CatalogDbContext>(options => options.UseNpgsql(connectionString));
+            services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();
+            services.AddScoped<ISaveChangesInterceptor, DispatchDomainEventsInterceptor>();
+            services.AddDbContext<CatalogDbContext>(
+                (sp,options) =>
+                {
+                    options.AddInterceptors(sp.GetServices<ISaveChangesInterceptor>());
+                    options.UseNpgsql(connectionString);
+                });
             services.AddScoped<IDataSeeder, CatalogDataSeeder>();
             return services;
         }
