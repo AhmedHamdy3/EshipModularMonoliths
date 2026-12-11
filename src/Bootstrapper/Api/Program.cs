@@ -10,10 +10,10 @@ builder.Services
 var app = builder.Build();
 
 // Request Pipline
-//app
-//    .UseCatalogModule()
-//    .UseBasketModule()
-//    .UseOrderingModule();
+app
+    .UseCatalogModule()
+    .UseBasketModule()
+    .UseOrderingModule();
 
 //app.UseStaticFiles();
 //app.UseRouting();
