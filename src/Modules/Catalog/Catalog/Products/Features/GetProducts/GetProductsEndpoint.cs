@@ -1,18 +1,19 @@
-﻿using System;
+﻿using Shared.Pagination;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace Catalog.Products.Features.GetProducts
 {
-    public record GetProductsResponse(IEnumerable<ProductDto> Products);
+    public record GetProductsResponse(PaginatedResult<ProductDto> Products);
 
     public class GetProductsEndpoint : ICarterModule
     {
         public void AddRoutes(IEndpointRouteBuilder app)
         {
-            app.MapGet("/products", async (ISender sender) =>
+            app.MapGet("/products", async ([AsParameters] PaginatedRequest request,ISender sender) =>
             {
-                var result = await sender.Send(new GetProductsQuery());
+                var result = await sender.Send(new GetProductsQuery(request));
 
                 var response = result.Adapt<GetProductsResponse>();
 

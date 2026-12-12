@@ -1,14 +1,18 @@
-﻿namespace Catalog.Products.Features.GetProducts
+﻿
+namespace Catalog.Products.Features.GetProducts
 {
-    public record GetProductsQuery() : IQuery<GetProductsResult>;
-    public record GetProductsResult(IEnumerable<ProductDto> Products);
+    public record GetProductsQuery(PaginatedRequest request) : IQuery<GetProductsResult>;
+    public record GetProductsResult(PaginatedResult<ProductDto> Products);
     internal class GetProductsHandler(CatalogDbContext dbContext) : IQueryHandler<GetProductsQuery, GetProductsResult>
     {
         public async Task<GetProductsResult> Handle(GetProductsQuery query, CancellationToken cancellationToken)
         {
-            var products = await dbContext.Products.AsNoTracking().OrderBy(p => p.Name).ToListAsync(cancellationToken);
+            var pageIndex = query.request.PageIndex;
+            var pageSize = query.request.PageSize;
+            var totalCount = await dbContext.Products.LongCountAsync(cancellationToken);
+            var products = await dbContext.Products.AsNoTracking().OrderBy(p => p.Name).Skip((pageIndex - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
             var productDtos = products.Adapt<List<ProductDto>>();
-            return new GetProductsResult(productDtos);
+            return new GetProductsResult(new PaginatedResult<ProductDto>(pageIndex, pageSize, totalCount, productDtos));
         }
     }
 }

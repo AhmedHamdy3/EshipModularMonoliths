@@ -1,5 +1,6 @@
 ﻿
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Shared.Behaviors;
 using Shared.Data.Interceptors;
 
 namespace Catalog
@@ -10,7 +11,12 @@ namespace Catalog
         {
             // API
             // Application
-            services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
+            services.AddMediatR(cfg => {
+                cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
+                cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+                cfg.AddOpenBehavior(typeof(LoggingBehaviour<,>));
+            });
+            services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
             // Infrastructure
             var connectionString = configuration.GetConnectionString("Database");
             services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();
