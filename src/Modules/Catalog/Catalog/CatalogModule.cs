@@ -11,12 +11,6 @@ namespace Catalog
         {
             // API
             // Application
-            services.AddMediatR(cfg => {
-                cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
-                cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
-                cfg.AddOpenBehavior(typeof(LoggingBehaviour<,>));
-            });
-            services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
             // Infrastructure
             var connectionString = configuration.GetConnectionString("Database");
             services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();

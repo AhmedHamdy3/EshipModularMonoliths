@@ -2,9 +2,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Shared.DDD;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Shared.Data.Interceptors
 {
