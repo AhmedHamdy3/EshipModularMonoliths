@@ -16,22 +16,16 @@ namespace Basket.Basket.Features.RemoveItemFromBasket
         }
     }
 
-    internal class RemoveItemFromBasketHandler(BasketDbContext dbContext)
+    internal class RemoveItemFromBasketHandler(IBasketRepository basketRepository)
         : ICommandHandler<RemoveItemFromBasketCommand, RemoveItemFromBasketResult>
     {
         public async Task<RemoveItemFromBasketResult> Handle(RemoveItemFromBasketCommand command, CancellationToken cancellationToken)
         {
-            var shoppingCart = await dbContext.ShoppingCarts.Include(x => x.Items)  
-                .FirstOrDefaultAsync(x => x.UserName == command.UserName, cancellationToken);
+            var shoppingCart = await basketRepository.GetBasket(command.UserName, false, cancellationToken);
 
-            if(shoppingCart == null)
-            {
-                throw new BasketNotFoundException(command.UserName);
-            }
+            shoppingCart.RemoveItem(command.ProductId); 
 
-            shoppingCart.RemoveItem(command.ProductId);
-
-            await dbContext.SaveChangesAsync(cancellationToken);
+            await basketRepository.SaveChangesAsync(command.UserName,cancellationToken);
 
             return new RemoveItemFromBasketResult(shoppingCart.Id);
         }

@@ -13,8 +13,6 @@ namespace Catalog
             // Application
             // Infrastructure
             var connectionString = configuration.GetConnectionString("Database");
-            services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();
-            services.AddScoped<ISaveChangesInterceptor, DispatchDomainEventsInterceptor>();
             services.AddDbContext<CatalogDbContext>(
                 (sp,options) =>
                 {

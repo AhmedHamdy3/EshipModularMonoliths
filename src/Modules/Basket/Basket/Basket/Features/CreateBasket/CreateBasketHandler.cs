@@ -12,7 +12,7 @@ namespace Basket.Basket.Features.CreateBasket
             RuleFor(x => x.ShoppingCart.UserName).NotEmpty().WithMessage("UserName is required");
         }
     }
-    internal class CreateBasketHandler(BasketDbContext dbContext)
+    internal class CreateBasketHandler(IBasketRepository basketRepository)
         : ICommandHandler<CreateBasketCommand, CreateBasketResult>
     {
         public async Task<CreateBasketResult> Handle(CreateBasketCommand command, CancellationToken cancellationToken)
@@ -23,8 +23,7 @@ namespace Basket.Basket.Features.CreateBasket
 
             var shoppingCart = CreateNewBasket(command.ShoppingCart);
 
-            await dbContext.ShoppingCarts.AddAsync(shoppingCart, cancellationToken);
-            await dbContext.SaveChangesAsync(cancellationToken);
+            await basketRepository.CreateBasket(shoppingCart, cancellationToken);
 
             return new CreateBasketResult(shoppingCart.Id);
         }

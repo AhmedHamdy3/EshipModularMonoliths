@@ -4,20 +4,13 @@
         : ICommand<DeleteBasketResult>;
     public record DeleteBasketResult(bool IsSuccess);
 
-    internal class DeleteBasketHandler(BasketDbContext dbContext)
+    internal class DeleteBasketHandler(IBasketRepository basketRepository)
         : ICommandHandler<DeleteBasketCommand, DeleteBasketResult>
     {
         public async Task<DeleteBasketResult> Handle(DeleteBasketCommand command, CancellationToken cancellationToken)
         {
-            var basket = await dbContext.ShoppingCarts.FirstOrDefaultAsync(x => x.UserName == command.UserName, cancellationToken);
-
-            if (basket == null)
-            {
-                throw new BasketNotFoundException(command.UserName);
-            }
-
-            dbContext.ShoppingCarts.Remove(basket);
-            await dbContext.SaveChangesAsync(cancellationToken);
+            
+            await basketRepository.DeleteBasket(command.UserName, cancellationToken);
 
             return new DeleteBasketResult(true);
         }

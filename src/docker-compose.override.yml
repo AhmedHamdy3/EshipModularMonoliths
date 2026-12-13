@@ -10,7 +10,11 @@ services:
         - "5433:5432"
       volumes:
         - postgres_eshopdb:/var/lib/postgresql
-
+  distributedCache:
+    container_name: distributedCache
+    restart: always
+    ports: 
+      - "6379:6379"
   seq:
     container_name: seq
     environment:

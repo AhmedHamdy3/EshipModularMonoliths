@@ -4,18 +4,12 @@
         : IQuery<GetBasketResult>;
     public record GetBasketResult(ShoppingCartDto ShoppingCart);
 
-    internal class GetBasketHandler(BasketDbContext dbContext)
+    internal class GetBasketHandler(IBasketRepository basketRepository)
         : IQueryHandler<GetBasketQuery, GetBasketResult>
     {
         public async Task<GetBasketResult> Handle(GetBasketQuery query, CancellationToken cancellationToken)
         {
-            var basket = await dbContext.ShoppingCarts.AsNoTracking().Include(x => x.Items)
-                .FirstOrDefaultAsync(x => x.UserName == query.UserName, cancellationToken);
-
-            if(basket == null)
-            {
-                throw new BasketNotFoundException(query.UserName);
-            }
+            var basket = await basketRepository.GetBasket(query.UserName, true, cancellationToken);
             var basketDto = basket.Adapt<ShoppingCartDto>();
 
             return new GetBasketResult(basketDto);
