@@ -16,7 +16,8 @@
             .Produces<AddItemIntoBasketResponse>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .WithSummary("Add Item into Basket")
-            .WithDescription("Add Item into Basket");
+            .WithDescription("Add Item into Basket")
+            .RequireAuthorization();
         }
     }
 }

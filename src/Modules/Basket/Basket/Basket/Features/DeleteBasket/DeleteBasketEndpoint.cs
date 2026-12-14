@@ -20,7 +20,8 @@ namespace Basket.Basket.Features.DeleteBasket
                 .ProducesProblem(StatusCodes.Status404NotFound)
                 .WithName("DeleteBasket")
                 .WithDescription("Deletes the shopping cart for the specified user.")
-                .WithSummary("Deletes the shopping cart for the specified user.");
+                .WithSummary("Deletes the shopping cart for the specified user.")
+                .RequireAuthorization();
         }
     }
 }
