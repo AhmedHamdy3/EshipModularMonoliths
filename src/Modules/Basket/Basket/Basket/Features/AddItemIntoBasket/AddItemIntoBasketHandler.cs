@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using Catalog.Contracts.Products.Features.GetProductById;
+using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -18,20 +19,21 @@ namespace Basket.Basket.Features.AddItemIntoBasket
         }
     }
 
-    internal class AddItemIntoBasketHandler(IBasketRepository basketRepository)
+    internal class AddItemIntoBasketHandler(IBasketRepository basketRepository, ISender sender)
         : ICommandHandler<AddItemIntoBasketCommand, AddItemIntoBasketResult>
     {
         public async Task<AddItemIntoBasketResult> Handle(AddItemIntoBasketCommand command, CancellationToken cancellationToken)
         {
 
             var shoppingCart = await basketRepository.GetBasket(command.UserName, false, cancellationToken);
+            var product = await sender.Send(new GetProductByIdQuery(command.ShoppingCartItem.ProductId));
 
             shoppingCart.AddItem(
                     command.ShoppingCartItem.ProductId,
                     command.ShoppingCartItem.Quantity,
                     command.ShoppingCartItem.Color,
-                    command.ShoppingCartItem.Price,
-                    command.ShoppingCartItem.ProductName);
+                    product.Product.Price,
+                    product.Product.Name);
 
             await basketRepository.SaveChangesAsync(command.UserName, cancellationToken);
 

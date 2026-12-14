@@ -7,12 +7,15 @@
     <Project Path="Modules/Basket/Basket/Basket.csproj" />
   </Folder>
   <Folder Name="/Modules/Catalog/">
+    <Project Path="Modules/Catalog/Catalog.Contracts/Catalog.Contracts.csproj" Id="8ebc194b-529f-48c9-b80c-a3c0b7ec0691" />
     <Project Path="Modules/Catalog/Catalog/Catalog.csproj" />
   </Folder>
   <Folder Name="/Modules/Ordering/">
     <Project Path="Modules/Ordering/Ordering/Ordering.csproj" />
   </Folder>
   <Folder Name="/Shared/">
+    <Project Path="Shared/Shared.Contracts/Shared.Contracts.csproj" Id="09f05aac-b0b3-446b-b994-a2fe64965206" />
+    <Project Path="Shared/Shared.Messaging/Shared.Messaging.csproj" Id="db65cd08-f56a-482d-8c1a-956a5b3fbde3" />
     <Project Path="Shared/Shared/Shared.csproj" />
   </Folder>
   <Project Path="docker-compose.dcproj">
