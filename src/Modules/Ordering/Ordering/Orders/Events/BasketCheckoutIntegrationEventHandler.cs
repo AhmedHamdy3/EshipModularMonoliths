@@ -1,25 +1,59 @@
 ﻿using MassTransit;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Ordering.Data;
 using Ordering.Orders.Dtos;
 using Ordering.Orders.Features.CreateOrder;
 using Shared.Messaging.Events;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Ordering.Orders.Events
 {
     public class BasketCheckoutIntegrationEventHandler
-        (ISender sender, ILogger<BasketCheckoutIntegrationEventHandler> logger)
+        (ISender sender, OrderingDbContext dbContext, ILogger<BasketCheckoutIntegrationEventHandler> logger)
         : IConsumer<BasketCheckoutIntegrationEvent>
     {
         public async Task Consume(ConsumeContext<BasketCheckoutIntegrationEvent> context)
         {
-            logger.LogInformation("Integration Event handled: {IntegrationEvent}", context.Message.GetType().Name);
-            var createOrderCommand = MapToCreateOrderCommand(context.Message);
-            await sender.Send(createOrderCommand);
+            var messageId = context.Message.EventId;
+            if (messageId == Guid.Empty)
+            {
+                throw new InvalidOperationException("Basket checkout events must have a non-empty EventId.");
+            }
 
+            const string consumer = nameof(BasketCheckoutIntegrationEventHandler);
+            var cancellationToken = context.CancellationToken;
+            var alreadyProcessed = await dbContext.InboxMessages.AnyAsync(
+                message => message.MessageId == messageId && message.Consumer == consumer,
+                cancellationToken);
+
+            if (alreadyProcessed)
+            {
+                logger.LogInformation("Skipping already processed checkout event {EventId}", messageId);
+                return;
+            }
+
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+            try
+            {
+                var inboxMessage = new InboxMessage
+                {
+                    MessageId = messageId,
+                    Consumer = consumer,
+                    ProcessedOn = DateTime.UtcNow
+                };
+                dbContext.InboxMessages.Add(inboxMessage);
+                await dbContext.SaveChangesAsync(cancellationToken);
+                var createOrderCommand = MapToCreateOrderCommand(context.Message);
+                await sender.Send(createOrderCommand, cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+                logger.LogInformation("Processed checkout event {EventId}", messageId);
+            }
+            catch
+            {
+                await transaction.RollbackAsync(cancellationToken);
+            }
         }
         private CreateOrderCommand MapToCreateOrderCommand(BasketCheckoutIntegrationEvent message)
         {
