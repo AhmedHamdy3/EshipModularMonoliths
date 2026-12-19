@@ -4,6 +4,6 @@ using System.Text;
 
 namespace Shared.Pagination
 {
-    public record PaginatedRequest(int PageIndex, int PageSize);
+    public record PaginationRequest(int PageIndex, int PageSize);
     
 }

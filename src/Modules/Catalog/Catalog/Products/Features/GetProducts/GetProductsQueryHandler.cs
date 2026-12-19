@@ -1,7 +1,7 @@
 ﻿
 namespace Catalog.Products.Features.GetProducts
 {
-    public record GetProductsQuery(PaginatedRequest request) : IQuery<GetProductsResult>;
+    public record GetProductsQuery(PaginationRequest request) : IQuery<GetProductsResult>;
     public record GetProductsResult(PaginatedResult<ProductDto> Products);
     internal class GetProductsHandler(CatalogDbContext dbContext) : IQueryHandler<GetProductsQuery, GetProductsResult>
     {
